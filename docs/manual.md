@@ -356,7 +356,7 @@ deploy/
 
 镜像构建时会分别生成前端 `.output` 产物和后端二进制；运行时由 Supervisor 同时管理 Go 后端、Nginx 和前端 Nitro SSR 服务。
 
-运行时只复制前端 `.output` 产物，并在 `/app/frontend` 执行 `node .output/server/index.mjs`。Nginx 直接托管 `.output/public/assets` 等静态资源，并将 `/api/`、`/api/events` 和 `/swagger/` 反向代理到后端。
+运行时只复制前端 `.output` 产物，并在 `/app/frontend` 执行 `node .output/server/index.mjs`。Nginx 直接托管 `.output/public/assets` 等静态资源，并将 `/api/`、`/download/` 和 `/swagger/` 反向代理到后端。
 
 ## 3.2 准备配置文件
 
@@ -657,7 +657,7 @@ vim backup-agent.json
 
 **配置参数说明详情见 [2.4](#24-Agent 配置与启动)。**
 
-3. 构建后端可执行文件：
+3. 构建 Agent 可执行文件：
 
 ```bash
 # Linux amd64
@@ -808,8 +808,6 @@ SSR 拉取品牌配置的后端地址按以下顺序确定：运行时环境变�
 
 上传完成后，在 `.output` 所属的前端项目目录执行 `HOST=127.0.0.1 PORT=5173 npm run start` 启动前端服务。Nginx 的 `/` 请求应反向代理到该服务，例如下方示例中的 `127.0.0.1:5173`；`/api/` 和 `/swagger/` 仍反向代理到 Go 后端 `127.0.0.1:8080`。
 
-`/assets/` 下带扩展名的构建产物（JS/CSS/字体/图片等）可由 Nginx 直接读取 `.output/public` 返回，避免静态资源经过前端 SSR 服务，并可为带 hash 的构建资源启用长期缓存；`/favicon.svg` 同理。注意资产模块的页面路由同样位于 `/assets/` 前缀下（如 `/assets/software`），因此静态资源 location 必须按扩展名正则匹配，不能用 `^~ /assets/` 前缀匹配加 `=404`，否则这些页面的整页请求（新标签打开、刷新、直链）会被静态块拦截返回 404；也不要改用 `try_files $uri @ssr` 回退，该块的一年期强缓存响应头会同样作用于回退返回的 SSR 页面。`/crl/`、`/ocsp` 与 `/ocsp/` 必须直接反向代理到 Go 后端，保留原始路径、请求方法和 `Content-Type`，以支持 CRL 分发、RFC 6960 二进制请求及 JSON 状态查询。示例中的 `root /data/backup-monitor/admin/.output/public;` 请按实际上传目录替换。
-
 ### 4.5.1 HTTP 示例
 
 > 配置 Nginx （按需替换域名/路径/证书），`HTTP 示例` ：
@@ -858,6 +856,18 @@ server {
         proxy_send_timeout 300s;
         proxy_read_timeout 300s;
     }
+    
+    # 后端 downlaod 反向代理
+    location /download/ {
+        proxy_pass http://127.0.0.1:8080;  # 与后端 API 相同地址
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+    }
 
     # 后端 API 文档
     location /swagger/ {
@@ -866,6 +876,10 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    
+    location = /swagger {
+        return 302 /swagger/index.html;
     }
 
     # 前端 Nitro SSR 服务
@@ -954,6 +968,18 @@ server {
         proxy_send_timeout 300s;
         proxy_read_timeout 300s;
     }
+    
+    # 后端 downlaod 反向代理
+    location /download/ {
+        proxy_pass http://127.0.0.1:8080;  # 与后端 API 相同地址
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+    }
 
     # 后端 API 文档
     location /swagger/ {
@@ -962,6 +988,10 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    
+    location = /swagger {
+        return 302 /swagger/index.html;
     }
 
     # 前端 Nitro SSR 服务
