@@ -857,7 +857,7 @@ server {
         proxy_read_timeout 300s;
     }
     
-    # 后端 downlaod 反向代理
+    # 后端 download 反向代理
     location /download/ {
         proxy_pass http://127.0.0.1:8080;  # 与后端 API 相同地址
         proxy_set_header Host $host;
@@ -969,7 +969,7 @@ server {
         proxy_read_timeout 300s;
     }
     
-    # 后端 downlaod 反向代理
+    # 后端 download 反向代理
     location /download/ {
         proxy_pass http://127.0.0.1:8080;  # 与后端 API 相同地址
         proxy_set_header Host $host;

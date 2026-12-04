@@ -415,6 +415,8 @@ server {
     listen 80;
     server_name your-domain.com;
 
+    client_max_body_size 500m;
+
     # 静态构建产物
     location ^~ /assets/ {
         root /data/backup-monitor/frontend/.output/public;
