@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { errorMessageOf, showErrorToast } from '@/lib/toast-errors';
+import { copyText } from '@/lib/clipboard';
 import { usePageRefresh } from '@/lib/page-refresh';
 import { createToken, deleteToken, fetchTokens, updateToken } from '@/features/backup/api';
 import type { AgentToken } from '@/features/backup/types';
@@ -126,12 +127,11 @@ export function AgentTokensPanel({ canManage }: { canManage: boolean }) {
   }
 
   async function copy(token: string) {
-    try {
-      await navigator.clipboard.writeText(token);
+    if (await copyText(token)) {
       toast.success('令牌已复制');
-    } catch {
-      toast.error('复制失败，请手动选择文本');
+      return;
     }
+    toast.error('复制失败，请手动选择文本');
   }
 
   return (
