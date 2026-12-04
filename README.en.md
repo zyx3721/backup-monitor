@@ -610,6 +610,7 @@ The project ships on **two independent version lines**, versioned and recorded s
 
 | Version | Released | Changelog |
 | --- | --- | --- |
+| v1.1.4 | 2026-12-04 | [v1.1.4](verchanglog/v1.1.4.md) |
 | v1.1.3 | 2026-11-06 | [v1.1.3](verchanglog/v1.1.3.md) |
 | v1.1.2 | 2026-11-02 | [v1.1.2](verchanglog/v1.1.2.md) |
 | v1.1.1 | 2026-11-02 | [v1.1.1](verchanglog/v1.1.1.md) |
